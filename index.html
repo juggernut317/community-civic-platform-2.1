@@ -276,12 +276,13 @@
               <div class="form-row">
                 <div class="form-group">
                   <label for="report-photo">Upload Photograph</label>
-                  <input type="file" id="report-photo" class="input file-input" accept="image/*" />
+                  <input type="file" id="report-photo" class="input file-input" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
                   <div id="photo-preview-wrap" class="photo-preview-wrap hidden">
                     <img id="photo-preview-img" alt="Selected problem preview" />
                     <button type="button" class="btn btn-ghost btn-xs" id="btn-clear-photo">Remove</button>
                   </div>
-                  <p class="muted-text small-note">Optional: If omitted, a category-matched illustration is attached.</p>
+                  <p id="photo-upload-status" class="muted-text small-note hidden" aria-live="polite"></p>
+                  <p class="muted-text small-note">Optional: JPG, PNG or WebP, maximum 5 MB. If omitted, a category-matched stock image is displayed.</p>
                 </div>
 
                 <div class="form-group">
@@ -466,6 +467,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="firebase-config.js"></script>
+  <script src="cloudinary-config.js"></script>
   <script src="data.js"></script>
   <script src="firebase-service.js"></script>
   <script src="script.js"></script>

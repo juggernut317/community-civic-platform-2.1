@@ -20,3 +20,11 @@
 - Funding is simulated only. No payment gateway or actual transfer is involved.
 - Cloud Storage was intentionally skipped. A user-uploaded photo remains local to the submitting browser; the category stock image is used for shared display on other devices.
 - Firestore rules permit authenticated prototype users to collaborate on shared collections. This is not production-grade role authorization or confidential correspondence storage.
+
+
+## Cloudinary user photo uploads
+- Added direct unsigned browser uploads to Cloudinary using cloud `zyuowyin` and preset `community_uploads`.
+- Firestore stores the Cloudinary `secure_url` and `public_id` on the problem document; the image bytes are not stored in Firestore.
+- Added client-side JPG/PNG/WebP validation and a 5 MB limit, preview, upload status, and retry-friendly failure handling.
+- If no photograph is selected, the existing category stock image remains in use.
+- No Firebase configuration, collection, or Storage changes are required.

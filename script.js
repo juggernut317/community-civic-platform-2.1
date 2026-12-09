@@ -17,7 +17,37 @@
   let activeFirebaseUid = null;
   let activeView = "dashboard";
   let uploadedImageDataUrl = "";
+  let uploadedImageFile = null;
   let currentProblemId = null;
+
+  const CLOUDINARY_ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+  const CLOUDINARY_MAX_FILE_BYTES = 5 * 1024 * 1024;
+
+  async function uploadProblemImage(file) {
+    const config = window.COMMUNITY_CLOUDINARY_CONFIG || {};
+    if (!config.cloudName || !config.uploadPreset) {
+      throw new Error("Image hosting is not configured. Check cloudinary-config.js.");
+    }
+    if (!file || !CLOUDINARY_ALLOWED_TYPES.includes(file.type)) {
+      throw new Error("Choose a JPG, PNG, or WebP image.");
+    }
+    if (file.size > CLOUDINARY_MAX_FILE_BYTES) {
+      throw new Error("The image must be 5 MB or smaller.");
+    }
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("upload_preset", config.uploadPreset);
+    const endpoint = `https://api.cloudinary.com/v1_1/${encodeURIComponent(config.cloudName)}/image/upload`;
+    const response = await fetch(endpoint, { method: "POST", body: formData });
+    let result = {};
+    try { result = await response.json(); } catch (_) { /* handled below */ }
+    if (!response.ok || !result.secure_url) {
+      const message = result.error && result.error.message;
+      throw new Error(message || `Image upload failed (HTTP ${response.status}). Please try again.`);
+    }
+    return result;
+  }
 
   // ==================== SVG ICON HELPER ====================
   function svgIcon(name, size = 16) {
@@ -2441,7 +2471,29 @@
 
     document.getElementById("report-photo").addEventListener("change", (e) => {
       const file = e.target.files[0];
+      const status = document.getElementById("photo-upload-status");
       if (!file) return;
+      if (!CLOUDINARY_ALLOWED_TYPES.includes(file.type)) {
+        e.target.value = "";
+        uploadedImageFile = null;
+        uploadedImageDataUrl = "";
+        document.getElementById("photo-preview-wrap").classList.add("hidden");
+        status.textContent = "Unsupported image format. Use JPG, PNG, or WebP.";
+        status.classList.remove("hidden");
+        return;
+      }
+      if (file.size > CLOUDINARY_MAX_FILE_BYTES) {
+        e.target.value = "";
+        uploadedImageFile = null;
+        uploadedImageDataUrl = "";
+        document.getElementById("photo-preview-wrap").classList.add("hidden");
+        status.textContent = "Image is too large. Maximum size is 5 MB.";
+        status.classList.remove("hidden");
+        return;
+      }
+      uploadedImageFile = file;
+      status.textContent = "Image selected. It will upload when you submit the report.";
+      status.classList.remove("hidden");
       const reader = new FileReader();
       reader.onload = () => {
         uploadedImageDataUrl = reader.result;
@@ -2453,8 +2505,12 @@
 
     document.getElementById("btn-clear-photo").onclick = () => {
       uploadedImageDataUrl = "";
+      uploadedImageFile = null;
       document.getElementById("report-photo").value = "";
       document.getElementById("photo-preview-wrap").classList.add("hidden");
+      const status = document.getElementById("photo-upload-status");
+      status.textContent = "";
+      status.classList.add("hidden");
     };
 
     document.getElementById("btn-get-location").onclick = () => {
@@ -2512,7 +2568,11 @@
 
     document.getElementById("btn-reset-report").onclick = () => {
       uploadedImageDataUrl = "";
+      uploadedImageFile = null;
       document.getElementById("photo-preview-wrap").classList.add("hidden");
+      const photoStatus = document.getElementById("photo-upload-status");
+      photoStatus.textContent = "";
+      photoStatus.classList.add("hidden");
       document.getElementById("geo-status").textContent = "No coordinates captured yet.";
       document.getElementById("report-lat").value = "";
       document.getElementById("report-lng").value = "";
@@ -2525,7 +2585,7 @@
       document.getElementById("desc-char-count").textContent = "0/600";
     };
 
-    document.getElementById("report-form").onsubmit = (e) => {
+    document.getElementById("report-form").onsubmit = async (e) => {
       e.preventDefault();
       const user = getCurrentUser();
       const title = titleInput.value.trim();
@@ -2558,6 +2618,33 @@
       }
 
       errBox.classList.add("hidden");
+      const submitButton = document.querySelector('#report-form button[type="submit"]');
+      const originalButtonText = submitButton.textContent;
+      let uploadedImageUrl = "";
+      let uploadedImagePublicId = "";
+      if (uploadedImageFile) {
+        submitButton.disabled = true;
+        submitButton.textContent = "Uploading photograph…";
+        const photoStatus = document.getElementById("photo-upload-status");
+        photoStatus.textContent = "Uploading photograph to Cloudinary…";
+        photoStatus.classList.remove("hidden");
+        try {
+          const uploadResult = await uploadProblemImage(uploadedImageFile);
+          uploadedImageUrl = uploadResult.secure_url;
+          uploadedImagePublicId = uploadResult.public_id || "";
+          photoStatus.textContent = "Photograph uploaded successfully.";
+        } catch (uploadError) {
+          console.error("Cloudinary upload failed:", uploadError);
+          errBox.textContent = `Photograph upload failed: ${uploadError.message}`;
+          errBox.classList.remove("hidden");
+          photoStatus.textContent = "Upload failed. Your report has not been submitted; you can retry.";
+          submitButton.disabled = false;
+          submitButton.textContent = originalButtonText;
+          return;
+        }
+      }
+      submitButton.disabled = true;
+      submitButton.textContent = "Submitting report…";
       const newProblem = {
         id: "p-" + Date.now(),
         title,
@@ -2569,7 +2656,9 @@
         geoMode: document.getElementById("report-geo-mode").value || "none",
         geoAccuracyM: document.getElementById("report-geo-accuracy").value ? Number(document.getElementById("report-geo-accuracy").value) : null,
         geoCapturedAt: document.getElementById("report-geo-captured-at").value || null,
-        image: uploadedImageDataUrl || CATEGORY_IMAGES[category] || CATEGORY_IMAGES.Other,
+        image: uploadedImageUrl || CATEGORY_IMAGES[category] || CATEGORY_IMAGES.Other,
+        imageProvider: uploadedImageUrl ? "cloudinary" : "stock",
+        imagePublicId: uploadedImagePublicId || null,
         reporterId: user.id,
         reporterName: user.name,
         reporterType: ROLE_META[user.role].label,
@@ -2586,6 +2675,8 @@
       addNotification(`New ${category} problem reported by ${user.name}: "${title}".`, "general");
       document.getElementById("report-form").reset();
       document.getElementById("btn-reset-report").click();
+      submitButton.disabled = false;
+      submitButton.textContent = originalButtonText;
       showToast("Problem submitted to the civic feed!", "success");
       switchView("feed");
     };

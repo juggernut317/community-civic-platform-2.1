@@ -95,3 +95,16 @@ Keep the GitHub Pages URL under Firebase Authentication's authorized domains. Af
 - A user can delete their own comments; admins can moderate any comment.
 - Notifications are sorted newest-first. Clearing read notifications hides them only for that account.
 - Funding contributions are simulations only. A user's history is calculated from contributions associated with their account. Campaign contribution buttons disappear once the target is reached.
+
+
+## Cloudinary image uploads (no Firebase changes)
+
+Problem photographs are uploaded directly from the browser to Cloudinary using the unsigned preset configured in `cloudinary-config.js`. Firestore stores only the returned `secure_url` and `public_id`; no Firebase Storage bucket or new Firestore collection is needed.
+
+Current client configuration:
+- Cloud name: `zyuowyin`
+- Unsigned preset: `community_uploads`
+- Accepted browser MIME types: JPEG, PNG and WebP
+- Client-side maximum file size: 5 MB
+
+In Cloudinary, confirm that `community_uploads` is set to **Unsigned** and configure `allowed_formats` to `jpg,png,webp` in the preset if the console offers that field. Client-side validation is a convenience, not a security boundary; Cloudinary's preset must enforce formats. Do not expose the Cloudinary API Secret in this repository. Anyone who knows an unsigned preset name can attempt uploads, so this is a demonstration setup rather than a production security design.

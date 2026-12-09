@@ -1,0 +1,41 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function validPublicRole(role) {
+      return role in ['citizen', 'student', 'university', 'industry', 'government'];
+    }
+
+    // A signed-in user can read public profiles. A profile can only be created
+    // and edited by its owner, and its role cannot be changed after creation.
+    match /profiles/{uid} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+                    && request.auth.uid == uid
+                    && validPublicRole(request.resource.data.role);
+      allow update: if signedIn()
+                    && request.auth.uid == uid
+                    && request.resource.data.role == resource.data.role;
+      allow delete: if false;
+    }
+
+    // Prototype permissions: authenticated users can collaborate on shared
+    // civic records. These broad write permissions are suitable only for this
+    // controlled demonstration, not a production civic platform.
+    match /{collection}/{document} {
+      allow read, write: if signedIn()
+        && collection in [
+          'problems',
+          'initiatives',
+          'petitions',
+          'fundingCampaigns',
+          'notifications',
+          'eLetters',
+          'appMeta'
+        ];
+    }
+  }
+}

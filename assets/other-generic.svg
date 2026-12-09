@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+<title id="title">Community neighbourhood</title><desc id="desc">A simple illustration of a neighbourhood street, homes, trees and public space.</desc>
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#dbeafe"/><stop offset="1" stop-color="#f8fafc"/></linearGradient><linearGradient id="road" x2="0" y2="1"><stop stop-color="#64748b"/><stop offset="1" stop-color="#334155"/></linearGradient></defs>
+<rect width="1200" height="720" fill="url(#sky)"/><circle cx="990" cy="115" r="58" fill="#fbbf24"/>
+<path d="M0 390 150 275 315 390 470 260 650 390 820 285 1010 390 1200 300V560H0Z" fill="#cbd5e1"/>
+<g fill="#f8fafc" stroke="#94a3b8" stroke-width="8"><path d="M70 385V250l115-85 115 85v135Z"/><path d="M340 390V270l105-75 105 75v120Z"/><path d="M770 390V260l120-85 120 85v130Z"/></g>
+<g fill="#94a3b8"><rect x="115" y="275" width="48" height="58"/><rect x="208" y="275" width="48" height="58"/><rect x="390" y="292" width="42" height="52"/><rect x="470" y="292" width="42" height="52"/><rect x="825" y="280" width="48" height="58"/><rect x="922" y="280" width="48" height="58"/></g>
+<path d="M0 495H1200V720H0Z" fill="url(#road)"/><path d="M0 485H1200" stroke="#94a3b8" stroke-width="22"/><path d="M500 615h150" stroke="#f8fafc" stroke-width="16" stroke-linecap="round" stroke-dasharray="42 34"/>
+<g><rect x="140" y="390" width="18" height="110" fill="#854d0e"/><circle cx="149" cy="375" r="75" fill="#16a34a"/><circle cx="100" cy="405" r="46" fill="#22c55e"/><circle cx="198" cy="410" r="48" fill="#15803d"/></g>
+<g><rect x="1025" y="390" width="18" height="110" fill="#854d0e"/><circle cx="1034" cy="375" r="75" fill="#16a34a"/><circle cx="985" cy="405" r="46" fill="#22c55e"/><circle cx="1082" cy="410" r="48" fill="#15803d"/></g>
+<g fill="#0f766e"><rect x="545" y="345" width="110" height="110" rx="12"/><rect x="580" y="300" width="40" height="50" rx="8"/></g><path d="M560 398h80" stroke="#ccfbf1" stroke-width="10" stroke-linecap="round"/>
+</svg>
